@@ -9,6 +9,10 @@ const connectDB = async () => {
     return;
   }
 
+  if (!process.env.MONGODB_URL) {
+    throw new Error("MONGODB_URL environment variable is missing in Vercel settings.");
+  }
+
   try {
     const db = await mongoose.connect(process.env.MONGODB_URL);
 
