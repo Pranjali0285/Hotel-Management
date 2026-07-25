@@ -1,16 +1,22 @@
 import mongoose from "mongoose";
 
-const connectDB = async () => {
-  try {
-    mongoose.connection.on("connected", () =>
-      console.log("Database Connected")
-    );
+let isConnected = false;
 
-    await mongoose.connect(process.env.MONGODB_URL, {
-      dbName: "hotel-booking",
-    });
+const connectDB = async () => {
+  mongoose.set('strictQuery', true);
+
+  if (isConnected || mongoose.connection.readyState >= 1) {
+    return;
+  }
+
+  try {
+    const db = await mongoose.connect(process.env.MONGODB_URL);
+
+    isConnected = db.connections[0].readyState >= 1;
+    console.log("✅ Database Connected Successfully");
   } catch (error) {
-    console.log(error.message);
+    console.error("❌ Database connection error:", error.message);
+    throw error;
   }
 };
 
